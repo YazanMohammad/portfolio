@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model CustomProject {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String?
+  // SQLite does not support scalar lists (String[]). 
+  // We will store technologies as a comma-separated string or JSON string.
+  technologies String 
+  liveUrl     String?
+  githubUrl   String?
+  category    String
+  featured    Boolean @default(false)
+  isVisible   Boolean @default(true)
+  order       Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GithubRepoConfig {
+  id          String   @id @default(cuid())
+  repoId      Int      @unique
+  isVisible   Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Admin {
+  id               String    @id @default(cuid())
+  username         String    @unique
+  email            String    @default("ybmoh03@gmail.com")
+  password         String
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  category  String?  @default("General")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  position    String
+  company     String
+  logoUrl     String?
+  startDate   DateTime
+  endDate     DateTime? // Null means "Present"
+  description String
+  current     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  degree      String
+  school      String
+  logoUrl     String?
+  startDate   DateTime
+  endDate     DateTime?
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model RateLimit {
+  id        String   @id @default(cuid())
+  key       String   @unique // e.g., "login:127.0.0.1"
+  count     Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  ip        String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  position    String
+  company     String
+  imageUrl    String?
+  content     String
+  rating      Int      @default(5)
+  linkedinUrl String?
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  coverImage  String?
+  author      String   @default("Yazan Mohammad")
+  category    String
+  tags        String   // Comma-separated or JSON
+  readTime    Int      @default(5) // minutes
+  published   Boolean  @default(false)
+  featured    Boolean  @default(false)
+  views       Int      @default(0)
+  externalUrl String?  // For Dev.to, Medium posts
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CaseStudy {
+  id            String   @id @default(cuid())
+  projectId     String?  // Reference to CustomProject if linked
+  title         String
+  slug          String   @unique
+  subtitle      String?
+  coverImage    String?
+  images        String   // JSON array of image URLs
+  problem       String
+  solution      String
+  results       String
+  technologies  String   // JSON array
+  metrics       String   // JSON object with key-value pairs
+  testimonialId String?  // Optional linked testimonial
+  featured      Boolean  @default(false)
+  order         Int      @default(0)
+  isVisible     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String?
+  isActive    Boolean  @default(true)
+  confirmedAt DateTime?
+  source      String?  @default("website")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteStats {
+  id              String   @id @default(cuid())
+  yearsExperience Int      @default(0)
+  projectsCompleted Int    @default(0)
+  technologiesMastered Int @default(0)
+  githubContributions Int  @default(0)
+  updatedAt       DateTime @updatedAt
+}
+
+model AvailabilityStatus {
+  id          String   @id @default(cuid())
+  isAvailable Boolean  @default(true)
+  status      String   @default("Open to opportunities")
+  message     String?
+  updatedAt   DateTime @updatedAt
+}
+
