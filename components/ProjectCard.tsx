@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, GitFork, ExternalLink, Github, Sparkles, ArrowUpRight } from "lucide-react";
+import { Star, GitFork, Github, Sparkles, ArrowUpRight, Code2, FolderGit2 } from "lucide-react";
 import Link from "next/link";
 import { Repository } from "@/lib/github";
 import { CustomProject } from "@prisma/client";
@@ -73,10 +73,39 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                             )}
                         </div>
                     ) : (
-                        <div className="relative w-full h-52 overflow-hidden bg-gradient-to-br from-primary/20 via-card to-secondary/20 flex items-center justify-center">
-                            <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
-                            <GitFork className="w-16 h-16 text-muted-foreground/30" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+                        <div className="relative w-full h-52 overflow-hidden flex items-center justify-center"
+                            style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.12) 0%, rgba(139,92,246,0.10) 50%, rgba(6,182,212,0.08) 100%)" }}
+                        >
+                            {/* Grid pattern */}
+                            <div className="absolute inset-0 bg-grid-pattern opacity-20" />
+
+                            {/* Animated glow orbs */}
+                            <div className="absolute top-4 left-6 w-20 h-20 rounded-full bg-primary/20 blur-2xl" />
+                            <div className="absolute bottom-4 right-6 w-24 h-24 rounded-full bg-secondary/20 blur-2xl" />
+
+                            {/* Center icon stack */}
+                            <div className="relative flex flex-col items-center gap-2 z-10">
+                                <div className="relative">
+                                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-white/10 flex items-center justify-center shadow-lg">
+                                        {isGithub
+                                            ? <FolderGit2 className="w-8 h-8 text-primary/70" />
+                                            : <Code2 className="w-8 h-8 text-secondary/70" />
+                                        }
+                                    </div>
+                                    {/* Small badge on icon */}
+                                    <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-card border border-white/10 flex items-center justify-center">
+                                        <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                                    </div>
+                                </div>
+                                <span className="text-xs font-mono text-muted-foreground/60 tracking-widest uppercase">
+                                    {isGithub ? "repository" : "project"}
+                                </span>
+                            </div>
+
+                            {/* Bottom fade */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+
+                            {/* Featured badge */}
                             {!isGithub && (
                                 <div className="absolute top-4 right-4 z-10">
                                     <Badge className="bg-gradient-to-r from-primary to-secondary text-white border-0 shadow-lg">
