@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import { useState } from "react";
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, GitFork, ExternalLink, Github, Sparkles, ArrowUpRight } from "lucide-react";
@@ -19,11 +16,8 @@ interface ProjectCardProps {
 export function ProjectCard({ project, type }: ProjectCardProps) {
     const isGithub = type === "github";
     const { t } = useLanguage();
-<<<<<<< HEAD
     const [imageError, setImageError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
     const repo = isGithub ? (project as Repository) : null;
     const custom = !isGithub ? (project as CustomProject) : null;
 
@@ -56,24 +50,15 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
                     {/* Image Section */}
-<<<<<<< HEAD
                     {(imageUrl && !imageError) ? (
                         <div className="relative w-full h-52 overflow-hidden bg-card/50">
-=======
-                    {imageUrl && (
-                        <div className="relative w-full h-52 overflow-hidden">
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={imageUrl}
                                 alt={title}
-<<<<<<< HEAD
                                 className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-110 ${isImageLoaded ? 'opacity-100' : 'opacity-0'}`}
                                 onLoad={() => setIsImageLoaded(true)}
                                 onError={() => setImageError(true)}
-=======
-                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
 
@@ -87,7 +72,6 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                                 </div>
                             )}
                         </div>
-<<<<<<< HEAD
                     ) : (
                         <div className="relative w-full h-52 overflow-hidden bg-gradient-to-br from-primary/20 via-card to-secondary/20 flex items-center justify-center">
                             <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
@@ -102,8 +86,6 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                                 </div>
                             )}
                         </div>
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
                     )}
 
                     <CardHeader className="relative z-10 space-y-3 pb-3">
@@ -111,11 +93,7 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                             <CardTitle className="text-xl font-bold truncate group-hover:text-primary transition-colors duration-300">
                                 {title}
                             </CardTitle>
-<<<<<<< HEAD
                             {(!imageUrl || imageError) && (
-=======
-                            {!imageUrl && (
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
                                 <Badge
                                     variant={isGithub ? "secondary" : "default"}
                                     className={`shrink-0 ${isGithub ? 'bg-slate-800/50 hover:bg-slate-800 border-white/5' : 'bg-gradient-to-r from-primary/20 to-secondary/20 border-primary/20'} text-xs font-mono`}

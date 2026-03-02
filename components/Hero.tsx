@@ -8,10 +8,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { AvailabilityBadge } from "@/components/AvailabilityBadge";
 import { StatsCounter } from "@/components/StatsCounter";
-<<<<<<< HEAD
 import { getResumeUrl } from "@/actions/resume";
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
 
 interface Skill {
     id: string;
@@ -28,10 +25,7 @@ interface Stats {
 export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }) {
     const [mounted, setMounted] = useState(false);
     const [typedText, setTypedText] = useState("");
-<<<<<<< HEAD
     const [cvUrl, setCvUrl] = useState("/cv.pdf");
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
     const { t, locale } = useLanguage();
     const fullText = t("hero.title1");
 
@@ -39,7 +33,6 @@ export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }
     const skillNames = skills.slice(0, 4).map(s => `"${s.name}"`).join(", ");
     const displaySkills = skillNames ? `[${skillNames}]` : '["React", "Next.js", "C#", "Azure"]';
 
-<<<<<<< HEAD
     // Fetch the dynamic CV URL from Supabase Storage
     useEffect(() => {
         getResumeUrl().then(url => {
@@ -47,8 +40,7 @@ export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }
         });
     }, []);
 
-=======
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
+
     useEffect(() => {
         setMounted(true);
         let index = 0;
@@ -240,11 +232,7 @@ export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }
                             </motion.span>
                         </Link>
                         <Link
-<<<<<<< HEAD
                             href={cvUrl}
-=======
-                            href="/cv.pdf"
->>>>>>> acb41f1a2fe62e56e6277d4bc54e1b361bb8efad
                             target="_blank"
                             download
                             className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/5 border border-white/10 hover:border-accent/50 hover:bg-white/10 transition-all duration-300 font-medium"
