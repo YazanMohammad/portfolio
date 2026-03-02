@@ -13,6 +13,7 @@ import { getResumeUrl } from "@/actions/resume";
 interface Skill {
     id: string;
     name: string;
+    showInHero?: boolean;
 }
 
 interface Stats {
@@ -29,8 +30,9 @@ export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }
     const { t, locale } = useLanguage();
     const fullText = t("hero.title1");
 
-    // Get top 4 skills names for the code snippet
-    const skillNames = skills.slice(0, 4).map(s => `"${s.name}"`).join(", ");
+    // Get skills marked for hero display
+    const heroSkills = skills.filter(s => s.showInHero);
+    const skillNames = heroSkills.map(s => `"${s.name}"`).join(", ");
     const displaySkills = skillNames ? `[${skillNames}]` : '["React", "Next.js", "C#", "Azure"]';
 
     // Fetch the dynamic CV URL from Supabase Storage

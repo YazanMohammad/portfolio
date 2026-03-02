@@ -3,7 +3,6 @@
 import { useState, useRef } from "react";
 import { Loader2, Plus, X, ChevronUp, ChevronDown, Pencil, Check, Monitor } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -13,9 +12,8 @@ interface Skill {
     name: string;
     category?: string;
     order: number;
+    showInHero: boolean;
 }
-
-const HERO_SKILL_COUNT = 4;
 
 export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
     const [skills, setSkills] = useState<Skill[]>(initialSkills);
@@ -25,15 +23,17 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingName, setEditingName] = useState("");
     const [saving, setSaving] = useState<string | null>(null);
+    const [toggling, setToggling] = useState<string | null>(null);
     const editInputRef = useRef<HTMLInputElement>(null);
 
-    const heroSkills = skills.slice(0, HERO_SKILL_COUNT).map(s => `"${s.name}"`).join(", ");
-    const displaySkills = heroSkills || '"React", "Next.js", "C#", "Azure"';
+    const heroSkills = skills.filter(s => s.showInHero);
+    const displaySkills = heroSkills.length > 0
+        ? heroSkills.map(s => `"${s.name}"`).join(", ")
+        : '"React", "Next.js", "C#", "Azure"';
 
     const addSkill = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newSkillName.trim()) return;
-
         setAdding(true);
         try {
             const res = await fetch("/api/skills", {
@@ -68,6 +68,26 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
         }
     };
 
+    const toggleHero = async (id: string, current: boolean) => {
+        setToggling(id);
+        const next = !current;
+        setSkills(prev => prev.map(s => s.id === id ? { ...s, showInHero: next } : s));
+        try {
+            const res = await fetch(`/api/skills/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ showInHero: next }),
+            });
+            if (!res.ok) throw new Error();
+        } catch {
+            // Revert on failure
+            setSkills(prev => prev.map(s => s.id === id ? { ...s, showInHero: current } : s));
+            toast.error("Failed to update skill");
+        } finally {
+            setToggling(null);
+        }
+    };
+
     const startEdit = (skill: Skill) => {
         setEditingId(skill.id);
         setEditingName(skill.name);
@@ -87,9 +107,9 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
             if (!res.ok) throw new Error();
             setSkills(prev => prev.map(s => s.id === id ? { ...s, name: trimmed } : s));
             setEditingId(null);
-            toast.success("Skill updated");
+            toast.success("Skill renamed");
         } catch {
-            toast.error("Failed to update skill");
+            toast.error("Failed to rename skill");
         } finally {
             setSaving(null);
         }
@@ -101,12 +121,9 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
 
         const reordered = [...skills];
         [reordered[index], reordered[newIndex]] = [reordered[newIndex], reordered[index]];
-
-        // Assign new order values
         const withOrder = reordered.map((s, i) => ({ ...s, order: i }));
         setSkills(withOrder);
 
-        // Persist both swapped skills
         const a = withOrder[index];
         const b = withOrder[newIndex];
         try {
@@ -137,25 +154,23 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                         <CardTitle className="text-sm text-cyan-400">Hero Code Box Preview</CardTitle>
                     </div>
                     <CardDescription className="text-slate-500 text-xs">
-                        The first {HERO_SKILL_COUNT} skills appear in the hero section. Reorder them below to control what's shown.
+                        Check the skills you want to appear here. Updates live as you toggle.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-xl bg-slate-950 border border-white/5 overflow-hidden font-mono text-sm">
-                        {/* Window bar */}
                         <div className="flex items-center gap-1.5 px-4 py-2.5 bg-white/[0.03] border-b border-white/5">
                             <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
                             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
                             <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
                             <span className="ml-3 text-xs text-slate-500">developer.tsx</span>
                         </div>
-                        {/* Code */}
                         <div className="p-5 space-y-0.5 text-xs leading-6">
-                            <div><span className="text-pink-400">const</span> <span className="text-blue-400">developer</span> <span className="text-white">=</span> <span className="text-yellow-400">{"{"}</span></div>
+                            <div><span className="text-pink-400">const</span> <span className="text-blue-400">developer</span> <span className="text-white"> = </span><span className="text-yellow-400">{"{"}</span></div>
                             <div className="pl-5"><span className="text-cyan-400">name:</span> <span className="text-green-400">"Yazan Mohammad"</span><span className="text-white">,</span></div>
                             <div className="pl-5"><span className="text-cyan-400">role:</span> <span className="text-green-400">"Software Engineer"</span><span className="text-white">,</span></div>
                             <div className="pl-5">
-                                <span className="text-cyan-400">skills:</span>{" "}
+                                <span className="text-cyan-400">skills: </span>
                                 <span className="text-yellow-400">[</span>
                                 <span className="text-green-400">{displaySkills}</span>
                                 <span className="text-yellow-400">]</span>
@@ -166,7 +181,7 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                             <div className="pl-5"><span className="text-cyan-400">quickLearner:</span> <span className="text-purple-400">true</span><span className="text-white">,</span></div>
                             <div className="pl-5"><span className="text-cyan-400">hobbies:</span> <span className="text-yellow-400">["Coding", "Gaming", "Coffee"]</span><span className="text-white">,</span></div>
                             <div><span className="text-yellow-400">{"}"}</span></div>
-                            <div className="pt-2 text-slate-500">{"// Ready to build something amazing"}</div>
+                            <div className="pt-1 text-slate-500">{"// Ready to build something amazing"}</div>
                         </div>
                     </div>
                 </CardContent>
@@ -177,7 +192,10 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                 <CardHeader>
                     <CardTitle className="text-slate-200">Skills</CardTitle>
                     <CardDescription className="text-slate-500">
-                        Add, rename, delete, or reorder. The top {HERO_SKILL_COUNT} are shown in the hero box.
+                        Check the box to show a skill in the hero section. Reorder with arrows.
+                        {heroSkills.length > 0 && (
+                            <span className="ml-2 text-cyan-400">{heroSkills.length} selected for hero.</span>
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -211,13 +229,31 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                             <div
                                 key={skill.id}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
-                                    index < HERO_SKILL_COUNT
-                                        ? "bg-cyan-500/5 border-cyan-500/20"
+                                    skill.showInHero
+                                        ? "bg-cyan-500/5 border-cyan-500/30"
                                         : "bg-slate-800/30 border-slate-700/50"
                                 }`}
                             >
+                                {/* Checkbox */}
+                                <button
+                                    onClick={() => toggleHero(skill.id, skill.showInHero)}
+                                    disabled={toggling === skill.id}
+                                    title={skill.showInHero ? "Remove from hero" : "Show in hero"}
+                                    className={`relative w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all ${
+                                        skill.showInHero
+                                            ? "bg-cyan-500 border-cyan-500"
+                                            : "bg-transparent border-slate-600 hover:border-slate-400"
+                                    }`}
+                                >
+                                    {toggling === skill.id ? (
+                                        <Loader2 className="w-3 h-3 animate-spin text-white" />
+                                    ) : skill.showInHero ? (
+                                        <Check className="w-3 h-3 text-white" />
+                                    ) : null}
+                                </button>
+
                                 {/* Order controls */}
-                                <div className="flex flex-col gap-0.5">
+                                <div className="flex flex-col gap-0.5 shrink-0">
                                     <button
                                         onClick={() => moveSkill(index, "up")}
                                         disabled={index === 0}
@@ -234,9 +270,6 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                                     </button>
                                 </div>
 
-                                {/* Position number */}
-                                <span className="text-xs font-mono text-slate-500 w-5 text-center">{index + 1}</span>
-
                                 {/* Name / edit input */}
                                 {editingId === skill.id ? (
                                     <Input
@@ -250,14 +283,9 @@ export function SkillManager({ initialSkills }: { initialSkills: Skill[] }) {
                                         className="h-7 text-sm flex-1 bg-slate-700 border-slate-600 text-slate-200 focus:border-cyan-500/50"
                                     />
                                 ) : (
-                                    <span className="flex-1 text-sm text-slate-200 font-medium">{skill.name}</span>
-                                )}
-
-                                {/* Hero badge */}
-                                {index < HERO_SKILL_COUNT && (
-                                    <Badge className="text-[10px] px-1.5 py-0 bg-cyan-500/10 text-cyan-400 border-cyan-500/30 border font-mono shrink-0">
-                                        hero
-                                    </Badge>
+                                    <span className={`flex-1 text-sm font-medium ${skill.showInHero ? "text-slate-100" : "text-slate-400"}`}>
+                                        {skill.name}
+                                    </span>
                                 )}
 
                                 {/* Actions */}

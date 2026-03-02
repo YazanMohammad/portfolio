@@ -43,6 +43,7 @@ export async function PATCH(
             data: {
                 ...(body.name !== undefined && { name: body.name }),
                 ...(body.order !== undefined && { order: body.order }),
+                ...(body.showInHero !== undefined && { showInHero: body.showInHero }),
             },
         });
 
