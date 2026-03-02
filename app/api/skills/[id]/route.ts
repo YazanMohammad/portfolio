@@ -25,3 +25,32 @@ export async function DELETE(
         );
     }
 }
+
+export async function PATCH(
+    req: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const session = await auth();
+        if (!session?.user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        const { id } = await params;
+        const body = await req.json();
+
+        const skill = await prisma.skill.update({
+            where: { id },
+            data: {
+                ...(body.name !== undefined && { name: body.name }),
+                ...(body.order !== undefined && { order: body.order }),
+            },
+        });
+
+        return NextResponse.json(skill);
+    } catch (error) {
+        return NextResponse.json(
+            { error: "Failed to update skill" },
+            { status: 500 }
+        );
+    }
+}
