@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, GitFork, ExternalLink, Github, Sparkles, ArrowUpRight } from "lucide-react";
@@ -15,6 +16,8 @@ interface ProjectCardProps {
 export function ProjectCard({ project, type }: ProjectCardProps) {
     const isGithub = type === "github";
     const { t } = useLanguage();
+    const [imageError, setImageError] = useState(false);
+    const [isImageLoaded, setIsImageLoaded] = useState(false);
     const repo = isGithub ? (project as Repository) : null;
     const custom = !isGithub ? (project as CustomProject) : null;
 
@@ -47,19 +50,35 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
                     {/* Image Section */}
-                    {imageUrl && (
-                        <div className="relative w-full h-52 overflow-hidden">
+                    {(imageUrl && !imageError) ? (
+                        <div className="relative w-full h-52 overflow-hidden bg-card/50">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={imageUrl}
                                 alt={title}
-                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-110 ${isImageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                                onLoad={() => setIsImageLoaded(true)}
+                                onError={() => setImageError(true)}
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
 
                             {/* Featured badge overlay */}
                             {!isGithub && (
                                 <div className="absolute top-4 right-4">
+                                    <Badge className="bg-gradient-to-r from-primary to-secondary text-white border-0 shadow-lg">
+                                        <Sparkles className="w-3 h-3 me-1" />
+                                        {t("projects.featured")}
+                                    </Badge>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="relative w-full h-52 overflow-hidden bg-gradient-to-br from-primary/20 via-card to-secondary/20 flex items-center justify-center">
+                            <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
+                            <GitFork className="w-16 h-16 text-muted-foreground/30" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+                            {!isGithub && (
+                                <div className="absolute top-4 right-4 z-10">
                                     <Badge className="bg-gradient-to-r from-primary to-secondary text-white border-0 shadow-lg">
                                         <Sparkles className="w-3 h-3 me-1" />
                                         {t("projects.featured")}
@@ -74,7 +93,7 @@ export function ProjectCard({ project, type }: ProjectCardProps) {
                             <CardTitle className="text-xl font-bold truncate group-hover:text-primary transition-colors duration-300">
                                 {title}
                             </CardTitle>
-                            {!imageUrl && (
+                            {(!imageUrl || imageError) && (
                                 <Badge
                                     variant={isGithub ? "secondary" : "default"}
                                     className={`shrink-0 ${isGithub ? 'bg-slate-800/50 hover:bg-slate-800 border-white/5' : 'bg-gradient-to-r from-primary/20 to-secondary/20 border-primary/20'} text-xs font-mono`}
