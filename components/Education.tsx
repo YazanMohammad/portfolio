@@ -19,12 +19,12 @@ interface EducationProps {
 }
 
 export function Education({ education }: EducationProps) {
-    const { locale, t } = useLanguage();
+    const { t } = useLanguage();
 
     if (!education || education.length === 0) return null;
 
     const formatDate = (date: Date) => {
-        return new Date(date).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', {
+        return new Date(date).toLocaleDateString("en-US", {
             month: 'short',
             year: 'numeric'
         });

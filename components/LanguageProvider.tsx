@@ -1,14 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, ReactNode } from "react";
 
-type Locale = "en" | "ar";
+type Locale = "en";
 
 interface LanguageContextType {
     locale: Locale;
-    setLocale: (locale: Locale) => void;
     t: (key: string) => string;
-    dir: "ltr" | "rtl";
+    dir: "ltr";
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -93,121 +92,26 @@ const en: Record<string, string> = {
     "code.comment": "// Ready to build something amazing",
 };
 
-// Arabic translations
-const ar: Record<string, string> = {
-    // Navbar
-    "nav.home": "الرئيسية",
-    "nav.skills": "المهارات والخبرات",
-    "nav.projects": "المشاريع",
-    "nav.contact": "تواصل معي",
-
-    // Hero
-    "hero.available": "متاح للتوظيف",
-    "hero.title1": "بناء المستقبل",
-    "hero.title2": "تجارب رقمية",
-    "hero.description": "مطور متكامل متخصص في",
-    "hero.backend": "أنظمة خلفية قابلة للتوسع",
-    "hero.and": "و",
-    "hero.frontend": "تطبيقات ويب عالية الأداء",
-    "hero.using": "باستخدام أحدث التقنيات.",
-    "hero.viewProjects": "عرض المشاريع",
-    "hero.github": "ملف GitHub",
-    "hero.downloadCV": "تحميل السيرة الذاتية",
-    "hero.cleanCode": "كود نظيف",
-    "hero.scalable": "أنظمة قابلة للتوسع",
-    "hero.fast": "سريع وفعال",
-
-    // Skills
-    "skills.badge": "الخبرة التقنية",
-    "skills.title": "المهارات و",
-    "skills.titleHighlight": "التقنيات",
-    "skills.description": "مجموعة أدوات شاملة لبناء تطبيقات قوية وقابلة للتوسع وجميلة.",
-
-    // Experience
-    "experience.title": "الخبرات",
-    "experience.present": "حتى الآن",
-
-    // Education
-    "education.title": "التعليم",
-    "education.present": "حتى الآن",
-
-    // Projects
-    "projects.title": "مشاريع مميزة",
-    "projects.description": "مجموعة مختارة من المساهمات مفتوحة المصدر والتطبيقات المخصصة.",
-    "projects.search": "البحث في المشاريع...",
-    "projects.all": "الكل",
-    "projects.github": "GitHub",
-    "projects.custom": "مخصص",
-    "projects.openSource": "مفتوح المصدر",
-    "projects.featured": "مميز",
-    "projects.live": "مباشر",
-    "projects.noDescription": "لا يوجد وصف متاح لهذا المشروع.",
-
-    // Contact
-    "contact.title": "تواصل",
-    "contact.titleHighlight": "معي",
-    "contact.description": "هل لديك مشروع في ذهنك أو تريد فقط إلقاء التحية؟ أنا دائماً منفتح لمناقشة الفرص والأفكار الجديدة.",
-    "contact.emailTitle": "راسلني",
-    "contact.emailDescription": "أرد عادةً خلال 24 ساعة.",
-    "contact.connectTitle": "تواصل",
-    "contact.connectDescription": "تابع أحدث أعمالي وتحديثاتي.",
-    "contact.formName": "الاسم",
-    "contact.formEmail": "البريد الإلكتروني",
-    "contact.formSubject": "الموضوع",
-    "contact.formMessage": "الرسالة",
-    "contact.formNamePlaceholder": "محمد أحمد",
-    "contact.formEmailPlaceholder": "mohamed@example.com",
-    "contact.formSubjectPlaceholder": "استفسار عن مشروع...",
-    "contact.formMessagePlaceholder": "أخبرني عن مشروعك...",
-    "contact.send": "إرسال الرسالة",
-    "contact.sending": "جاري الإرسال...",
-
-    // Footer
-    "footer.tagline": "بناء تجارب رقمية بالكود والإبداع وشغف الابتكار.",
-    "footer.madeWith": "صنع بـ",
-    "footer.by": "بواسطة يزن",
-
-    // Code snippet
-    "code.name": "يزن محمد",
-    "code.role": "مهندس برمجيات",
-    "code.comment": "// جاهز لبناء شيء مذهل",
-};
-
-const translations: Record<Locale, Record<string, string>> = { en, ar };
+const translations: Record<Locale, Record<string, string>> = { en };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-    const [locale, setLocaleState] = useState<Locale>("en");
-    const [mounted, setMounted] = useState(false);
+    const locale: Locale = "en";
 
     useEffect(() => {
-        setMounted(true);
-        const stored = localStorage.getItem("locale") as Locale | null;
-        if (stored && (stored === "en" || stored === "ar")) {
-            setLocaleState(stored);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!mounted) return;
-
-        // Update document dir attribute
-        document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+        // Enforce English and LTR only.
+        document.documentElement.dir = "ltr";
         document.documentElement.lang = locale;
-        localStorage.setItem("locale", locale);
-    }, [locale, mounted]);
-
-    const setLocale = (newLocale: Locale) => {
-        setLocaleState(newLocale);
-    };
+        localStorage.removeItem("locale");
+    }, [locale]);
 
     const t = (key: string): string => {
         return translations[locale][key] || key;
     };
 
-    const dir = locale === "ar" ? "rtl" : "ltr";
+    const dir = "ltr" as const;
 
     return (
-        <LanguageContext.Provider value={{ locale, setLocale, t, dir }}>
+        <LanguageContext.Provider value={{ locale, t, dir }}>
             {children}
         </LanguageContext.Provider>
     );

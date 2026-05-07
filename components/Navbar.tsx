@@ -2,10 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import { Menu, X, Github, Terminal, Sparkles, Sun, Moon, Languages } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
+import { Menu, X, Github, Terminal, Sparkles } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export function Navbar() {
@@ -13,10 +11,8 @@ export function Navbar() {
     const [scrolled, setScrolled] = useState(false);
     const [hoveredLink, setHoveredLink] = useState<string | null>(null);
     const [activeSection, setActiveSection] = useState<string>("#home");
-    const pathname = usePathname();
     const navRef = useRef<HTMLDivElement>(null);
-    const { theme, toggleTheme } = useTheme();
-    const { locale, setLocale, t } = useLanguage();
+    const { t } = useLanguage();
 
     // Mouse tracking for magnetic effect
     const mouseX = useMotionValue(0);
@@ -225,35 +221,6 @@ export function Navbar() {
                             <Github className="relative z-10 w-4 h-4 lg:w-5 lg:h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                         </motion.a>
 
-                        {/* Theme Toggle */}
-                        <motion.button
-                            onClick={toggleTheme}
-                            className="relative group p-2 lg:p-2.5 rounded-full bg-white/5 border border-white/10 hover:border-primary/30 transition-all duration-300"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            aria-label="Toggle theme"
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-full opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-300" />
-                            {theme === "dark" ? (
-                                <Sun className="relative z-10 w-4 h-4 lg:w-5 lg:h-5 text-muted-foreground group-hover:text-yellow-400 transition-colors" />
-                            ) : (
-                                <Moon className="relative z-10 w-4 h-4 lg:w-5 lg:h-5 text-muted-foreground group-hover:text-blue-400 transition-colors" />
-                            )}
-                        </motion.button>
-
-                        {/* Language Toggle */}
-                        {/* <motion.button
-                            onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-                            className="relative group px-3 py-2 rounded-full bg-white/5 border border-white/10 hover:border-primary/30 transition-all duration-300 text-xs font-semibold"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            aria-label="Toggle language"
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-full opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-300" />
-                            <span className="relative z-10 text-muted-foreground group-hover:text-foreground transition-colors">
-                                {locale === "en" ? "عربي" : "EN"}
-                            </span>
-                        </motion.button> */}
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -359,37 +326,6 @@ export function Navbar() {
                                 <span className="ms-auto text-xs text-muted-foreground/60">↗</span>
                             </motion.a>
 
-                            {/* Mobile Theme & Language Controls */}
-                            <motion.div
-                                className="flex gap-2 sm:gap-3 pt-2"
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.5 }}
-                            >
-                                <button
-                                    onClick={toggleTheme}
-                                    className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all"
-                                >
-                                    {theme === "dark" ? (
-                                        <>
-                                            <Sun className="w-4 h-4" />
-                                            <span className="text-xs sm:text-sm font-medium">Light Mode</span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Moon className="w-4 h-4" />
-                                            <span className="text-xs sm:text-sm font-medium">Dark Mode</span>
-                                        </>
-                                    )}
-                                </button>
-                                {/* <button
-                                    onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all"
-                                >
-                                    <Languages className="w-4 h-4" />
-                                    <span className="text-sm font-medium">{locale === "en" ? "العربية" : "English"}</span>
-                                </button> */}
-                            </motion.div>
                         </div>
                     </motion.div>
                 )}

@@ -27,7 +27,7 @@ export function Hero({ skills = [], stats }: { skills?: Skill[]; stats?: Stats }
     const [mounted, setMounted] = useState(false);
     const [typedText, setTypedText] = useState("");
     const [cvUrl, setCvUrl] = useState("/cv.pdf");
-    const { t, locale } = useLanguage();
+    const { t } = useLanguage();
     const fullText = t("hero.title1");
 
     // Get skills marked for hero display
